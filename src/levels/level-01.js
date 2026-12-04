@@ -1,0 +1,43 @@
+export default {
+  id: 1,
+  title: 'Pulau Awan',
+  subtitle: 'Jejak lompatan di atas laut awan',
+  length: 142,
+  parTime: 45,
+  start: { x: 0, z: 7 },
+  finishZ: -136,
+  colors: { sky: 0x64d8f2, fog: 0xc8f7df, track: 0x2ed5a0, edge: 0x09a879, accent: 0xffe44f, land: 0x74dc73, mountain: 0x3dbd72, farMountain: 0x83efa9 },
+  platforms: [
+    { x: 0, y: 0, z: -2, length: 28, width: 10 },
+    { x: 0, y: 0, z: -24, length: 14, width: 8 },
+    { x: 1.5, y: 0, z: -40, length: 16, width: 7.5 },
+    { x: 2, y: 0, z: -58, length: 14, width: 7 },
+    { x: -1.5, y: 0, z: -76, length: 16, width: 8 },
+    { x: -1.5, y: 0, z: -95, length: 16, width: 7 },
+    { x: 1.2, y: 0, z: -114, length: 16, width: 8 },
+    { x: 0, y: 1.8, z: -132, length: 20, width: 10 },
+  ],
+  checkpoints: [
+    { x: 0, z: -28, name: 'Batu Loncatan' },
+    { x: 2, z: -52, name: 'Lengkung Hijau' },
+    { x: -1.5, z: -82, name: 'Taman Awan' },
+    { x: 1.2, z: -110, name: 'Puncak Pulau' },
+  ],
+  obstacles: [
+    { type: 'hurdle', x: 0, z: -9, width: 5.2 },
+    { type: 'spinner', x: 0, z: -23, width: 6.2, speed: 1.3 },
+    { type: 'laser', x: 1.5, z: -40, width: 5.4, phase: 0.4 },
+    { type: 'lava', x: 2, z: -54, radius: 1.05 },
+    { type: 'spinner', x: 2, z: -58, width: 5.8, speed: -1.1 },
+    { type: 'saw', x: -1.5, z: -75, radius: 0.68, range: 2.2, speed: 1.35 },
+    { type: 'spinner', x: -1.5, z: -94, width: 5.8, speed: 1.45 },
+    { type: 'hammer', x: 1.2, z: -112, height: 3.2, radius: 0.58, speed: 1.05, angle: 0.58 },
+  ],
+  bouncePads: [
+    { x: 1.2, z: -120, power: 13.2 },
+  ],
+  crystals: [
+    { x: 0, z: -15 }, { x: 1.4, z: -46 }, { x: -1.5, z: -68 },
+    { x: 1.2, z: -105 }, { x: 0, z: -130 },
+  ],
+};
