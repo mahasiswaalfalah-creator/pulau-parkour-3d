@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">Pulau Parkour 3D</title>
+  <desc id="description">Ikon pixel seorang pelompat di pulau hijau di langit biru.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#55c8e4"/>
+      <stop offset="1" stop-color="#b5f0d0"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect x="25" y="25" width="462" height="462" rx="72"/>
+    </clipPath>
+  </defs>
+  <rect x="14" y="14" width="484" height="484" rx="82" fill="#51352e"/>
+  <rect x="27" y="27" width="458" height="458" rx="70" fill="url(#sky)" stroke="#efffd2" stroke-width="8"/>
+  <g clip-path="url(#frame)">
+    <circle cx="394" cy="112" r="42" fill="#ffe779" stroke="#51352e" stroke-width="10"/>
+    <path d="M35 284 105 205l56 58 76-94 91 109 64-65 105 87v118H35Z" fill="#7dd9a9"/>
+    <path d="M34 310 113 259l69 46 72-79 84 78 67-46 93 66v90H34Z" fill="#54bd79"/>
+    <g fill="#eaffdc">
+      <path d="M80 115h45v14h-14v13H87v-13H72v-14Z"/>
+      <path d="M128 128h15v14h14v14h-59v-14h30Z"/>
+      <path d="M279 162h37v13h14v14h-65v-14h14Z"/>
+      <path d="M316 175h14v14h14v13h-42v-13h14Z"/>
+    </g>
+    <path d="M54 333h404v34H411l-30 47H132l-30-47H54Z" fill="#a36347" stroke="#51352e" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M54 333h404v18H54Z" fill="#48c962" stroke="#51352e" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M87 353v13m34-13v13m270-13v13m34-13v13" stroke="#df9a58" stroke-width="9"/>
+    <g stroke="#51352e" stroke-width="9" stroke-linejoin="round">
+      <path d="m356 261 30-45 30 45-30 45Z" fill="#58e2e0"/>
+      <path d="m386 216 0 90" fill="none" stroke="#d8ffed" stroke-width="6"/>
+      <path d="M215 263h72v67h-72Z" fill="#23ae8b"/>
+      <path d="m215 279-28 25-18-14 25-36 21 5m72 5 28 12 14-22-34-25-25 12" fill="#f3bd76"/>
+      <path d="M218 325h28v40h-28Zm41 0h28v40h-28Z" fill="#496d58"/>
+      <path d="M210 359h41v17h-45Zm43 0h41v17h-45Z" fill="#f2ba62"/>
+      <path d="M224 197h54v56h-54Z" fill="#f2c08a"/>
+      <path d="M219 194h62v19h-62Zm0 0v34h12v-15h14v-10h36" fill="#69453d"/>
+      <path d="M237 223h7m22 0h7" fill="none" stroke-width="7"/>
+    </g>
+    <path d="M99 423h314v50H99Z" fill="#cf8b59" stroke="#51352e" stroke-width="9"/>
+    <path d="M111 431h290" stroke="#f6d29a" stroke-width="7"/>
+    <text x="256" y="461" fill="#fff09a" font-family="Courier New,monospace" font-size="25" font-weight="900" letter-spacing="3" text-anchor="middle" stroke="#51352e" stroke-width="5" paint-order="stroke">PULAU PARKOUR</text>
+  </g>
+</svg>

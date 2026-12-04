@@ -29,7 +29,7 @@ Game parkour 3D dengan 50 level bertema unik. Pilih satu dari lima karakter, jel
 public/assets/       aset latar, karakter, kristal, efek, musuh, intro, dan platform
 src/
   assets/            katalog jalur aset
-  audio/             efek suara dan musik beat orisinal
+  audio/             musik beranda/gameplay, efek klik, dan efek permainan
   components/        LevelOne, HUD, pemilih level, dan karakter
   game/              GameRuntime, karakter, dunia, dan input 3D
   levels/            data Level 01 sampai 50
@@ -41,7 +41,7 @@ index.html           shell halaman
 game/GameRuntime.js  loop dan penghubung game
 ```
 
-Model lima pemain dibuat dari geometri Three.js yang halus dan animasi kode; musik latar memakai drum, hi-hat, dan bass orisinal. Folder aset telah disiapkan jika nanti ingin menambahkan file GLB, tekstur, atau efek khusus.
+Model lima pemain dibuat dari geometri Three.js yang halus dan animasi kode. Musik beranda/peta memakai track Sounova, musik gameplay memakai Vodevil dari SergeQuadrado, dan efek klik tombol memakai VirtualZero. Efek permainan lainnya disintesis di dalam game. Folder aset telah disiapkan jika nanti ingin menambahkan file GLB, tekstur, atau efek khusus.
 
 ## Build
 
@@ -49,4 +49,16 @@ Model lima pemain dibuat dari geometri Three.js yang halus dan animasi kode; mus
 npm run build
 ```
 
-Vite menghasilkan build web di `dist/`. Proyek ini belum disambungkan ke GitHub atau Vercel.
+Vite menghasilkan build web di `dist/`. Logo aplikasi dan favicon berada di `public/pulau-parkour-logo.svg`.
+
+## Deploy ke Vercel
+
+Repository GitHub: <https://github.com/mahasiswaalfalah-creator/pulau-parkour-3d>
+
+1. Masuk ke Vercel, pilih **Add New → Project**, lalu hubungkan akun GitHub.
+2. Import repository `mahasiswaalfalah-creator/pulau-parkour-3d`.
+3. Pastikan **Framework Preset** terdeteksi sebagai **Vite** dan **Root Directory** adalah `./`.
+4. Gunakan build command `npm run build` dan output directory `dist`.
+5. Pilih **Deploy**. Tidak ada environment variable khusus yang diperlukan.
+
+Setelah terhubung, push baru ke branch `main` akan memicu production deployment; pull request akan mendapat preview deployment. Lihat juga [dokumentasi Vite di Vercel](https://vercel.com/docs/frameworks/frontend/vite).

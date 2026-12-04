@@ -48,12 +48,7 @@ export default function LevelOne() {
       <section id="loading-screen" className="loading-screen" role="status" aria-live="polite">
         <div className="loading-card">
           <small className="loading-studio">ZP GAMES STUDIO</small>
-          <div className="loading-island-art" aria-hidden="true">
-            <span className="loading-sun" />
-            <span className="loading-cloud" />
-            <span className="loading-island" />
-            <span className="loading-player" />
-          </div>
+          <img className="loading-logo" src="/pulau-parkour-logo.svg" alt="" width="100" height="100" />
           <h1 className="loading-title"><span>PULAU</span><strong>PARKOUR</strong></h1>
           <p>MENYIAPKAN DUNIA PETUALANGAN...</p>
           <div className="loading-progress" role="progressbar" aria-label="Memuat game">
