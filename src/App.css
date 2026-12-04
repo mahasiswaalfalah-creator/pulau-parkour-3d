@@ -317,6 +317,10 @@ html,body,#game-stage{width:100%;height:100%;min-width:320px;min-height:100%;mar
   font:700 12px/1.8 'Courier New',monospace;
 }
 .home-dialog-card .wood-menu-button{width:100%;margin-top:8px}
+.home-dialog-card .home-dialog-reset{
+  background:linear-gradient(180deg,#f3a18a 0%,#d96855 48%,#b84842 100%);
+  box-shadow:inset 0 3px #ffd0ad,inset 0 -3px #963b3b,0 4px #57362f,0 7px #26383b;
+}
 .home-dialog-card .home-dialog-back{min-height:36px;font-size:13px}
 @media(max-width:600px){
   .pixel-title{margin-bottom:10px;font-size:28px}

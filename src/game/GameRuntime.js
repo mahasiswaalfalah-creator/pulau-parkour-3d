@@ -82,6 +82,7 @@ export function initGame() {
   const optionsDialog = document.querySelector('#options-dialog');
   const creditsDialog = document.querySelector('#credits-dialog');
   const homeAudioButton = document.querySelector('#home-audio-button');
+  const resetGameDataButton = document.querySelector('#reset-game-data-button');
   const closeOptionsButton = document.querySelector('#close-options-button');
   const closeCreditsButton = document.querySelector('#close-credits-button');
   const homeFeedback = document.querySelector('#home-feedback');
@@ -311,6 +312,18 @@ export function initGame() {
     toggleAudioMuted();
     syncMuteButton();
   };
+  const onResetGameData = () => {
+    if (!window.confirm('Reset semua data game? Progres, rekor, karakter pilihan, dan pengaturan suara akan dihapus.')) return;
+    try {
+      ['pulauParkourUnlockedLevel', 'pulauParkourRecords', 'pulauParkourCharacter', 'pulauParkourMuted']
+        .forEach((key) => localStorage.removeItem(key));
+    } catch (error) {
+      console.error('Gagal menghapus data game tersimpan.', error);
+      if (homeFeedback) homeFeedback.textContent = 'Data game gagal direset. Coba muat ulang halaman.';
+      return;
+    }
+    window.location.reload();
+  };
   const onShowOptions = () => {
     optionsDialog.hidden = false;
     creditsDialog.hidden = true;
@@ -407,6 +420,7 @@ export function initGame() {
   creditsButton?.addEventListener('click', onShowCredits);
   exitButton?.addEventListener('click', onExit);
   homeAudioButton?.addEventListener('click', onHomeAudioClick);
+  resetGameDataButton?.addEventListener('click', onResetGameData);
   closeOptionsButton?.addEventListener('click', onCloseHomeDialog);
   closeCreditsButton?.addEventListener('click', onCloseHomeDialog);
   muteButton?.addEventListener('click', onMuteClick);
@@ -435,6 +449,7 @@ export function initGame() {
     creditsButton?.removeEventListener('click', onShowCredits);
     exitButton?.removeEventListener('click', onExit);
     homeAudioButton?.removeEventListener('click', onHomeAudioClick);
+    resetGameDataButton?.removeEventListener('click', onResetGameData);
     closeOptionsButton?.removeEventListener('click', onCloseHomeDialog);
     closeCreditsButton?.removeEventListener('click', onCloseHomeDialog);
     muteButton?.removeEventListener('click', onMuteClick);

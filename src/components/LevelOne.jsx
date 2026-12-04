@@ -103,6 +103,7 @@ export default function LevelOne() {
             <h2 id="options-title">OPTIONS</h2>
             <button id="home-audio-button" className="wood-menu-button" type="button">SOUND ON</button>
             <p>WASD / ARROW KEYS — MOVE<br />SPACE — JUMP<br />SHIFT — RUN</p>
+            <button id="reset-game-data-button" className="wood-menu-button home-dialog-reset" type="button">RESET ALL DATA</button>
             <button id="close-options-button" className="wood-menu-button home-dialog-back" type="button">BACK</button>
           </div>
         </section>
