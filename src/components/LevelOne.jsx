@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+const studioIntroDurationMs = 1800;
+const studioIntroFadeDurationMs = 350;
 const loadingDurationMs = 2000;
 const loadingFadeDurationMs = 350;
 
@@ -7,37 +9,57 @@ export default function LevelOne() {
   useEffect(() => {
     let disposed = false;
     let cleanup = null;
+    let introTimer = null;
+    let introFadeTimer = null;
     let loadingTimer = null;
-    const loadingStartedAt = performance.now();
-    const dismissLoading = () => {
-      const delay = Math.max(0, loadingDurationMs - loadingFadeDurationMs - (performance.now() - loadingStartedAt));
-      loadingTimer = window.setTimeout(() => {
-        const loadingScreen = document.querySelector('#loading-screen');
-        if (!loadingScreen) return;
-        loadingScreen.classList.add('loading-screen-hidden');
-        loadingScreen.setAttribute('aria-hidden', 'true');
-      }, delay);
+
+    const showLoadingScreen = () => {
+      if (disposed) return;
+      const introScreen = document.querySelector('#studio-intro-screen');
+      const loadingScreen = document.querySelector('#loading-screen');
+      if (introScreen) {
+        introScreen.classList.add('studio-intro-hidden');
+        introScreen.setAttribute('aria-hidden', 'true');
+      }
+      if (loadingScreen) loadingScreen.hidden = false;
+      const loadingStartedAt = performance.now();
+
+      const dismissLoading = () => {
+        const delay = Math.max(0, loadingDurationMs - loadingFadeDurationMs - (performance.now() - loadingStartedAt));
+        loadingTimer = window.setTimeout(() => {
+          if (!loadingScreen) return;
+          loadingScreen.classList.add('loading-screen-hidden');
+          loadingScreen.setAttribute('aria-hidden', 'true');
+        }, delay);
+      };
+
+      introFadeTimer = window.setTimeout(() => {
+        if (disposed) return;
+        import('../game/GameRuntime.js')
+          .then(({ initGame }) => {
+            if (disposed) return;
+            cleanup = initGame();
+            dismissLoading();
+          })
+          .catch((error) => {
+            if (disposed) return;
+            const message = document.querySelector('#game-message');
+            if (message) {
+              message.textContent = 'Game belum bisa dimuat. Coba refresh halaman.';
+              message.classList.add('visible');
+            }
+            console.error('Gagal memuat Pulau Parkour 3D:', error);
+            dismissLoading();
+          });
+      }, studioIntroFadeDurationMs);
     };
 
-    import('../game/GameRuntime.js')
-      .then(({ initGame }) => {
-        if (disposed) return;
-        cleanup = initGame();
-        dismissLoading();
-      })
-      .catch((error) => {
-        if (disposed) return;
-        const message = document.querySelector('#game-message');
-        if (message) {
-          message.textContent = 'Game belum bisa dimuat. Coba refresh halaman.';
-          message.classList.add('visible');
-        }
-        console.error('Gagal memuat Pulau Parkour 3D:', error);
-        dismissLoading();
-      });
+    introTimer = window.setTimeout(showLoadingScreen, studioIntroDurationMs);
 
     return () => {
       disposed = true;
+      window.clearTimeout(introTimer);
+      window.clearTimeout(introFadeTimer);
       window.clearTimeout(loadingTimer);
       cleanup?.();
     };
@@ -45,7 +67,17 @@ export default function LevelOne() {
 
   return (
     <main id="game-stage" className="game-stage">
-      <section id="loading-screen" className="loading-screen" role="status" aria-live="polite">
+      <section id="studio-intro-screen" className="studio-intro-screen" role="img" aria-label="Logo ZP Games Studio">
+        <img
+          className="studio-intro-logo"
+          src="/zp-games-studio-logo.png"
+          alt="ZP Games Studio"
+          width="1536"
+          height="1024"
+          fetchPriority="high"
+        />
+      </section>
+      <section id="loading-screen" className="loading-screen" role="status" aria-live="polite" hidden>
         <div className="loading-card">
           <small className="loading-studio">ZP GAMES STUDIO</small>
           <img className="loading-logo" src="/pulau-parkour-logo.svg" alt="" width="100" height="100" />
