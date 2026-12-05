@@ -340,7 +340,11 @@ export function initGame() {
     if (!homeScreen.hidden) startHomeMusic();
   };
   const onExit = () => {
-    homeFeedback.textContent = 'Kamu bisa menutup tab ini untuk keluar dari game.';
+    if (!window.confirm('Keluar dari Pulau Parkour?')) return;
+    window.close();
+    if (!window.closed && homeFeedback) {
+      homeFeedback.textContent = 'Browser tidak mengizinkan game menutup tab sendiri. Tutup tab atau keluar lewat layar utama perangkat.';
+    }
   };
   const onRestartLevel = () => startGame(currentLevel.id);
   const onGameOverRetry = () => startGame(currentLevel.id);

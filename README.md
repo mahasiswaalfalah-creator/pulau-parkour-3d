@@ -22,6 +22,7 @@ Game parkour 3D dengan 50 level bertema unik. Pilih satu dari lima karakter, jel
 - `Shift`: berlari
 - `Esc`: jeda atau lanjut
 - Ponsel: tombol arah dan lompat di layar
+- `EXIT`: mencoba menutup jendela game; jika browser menolak, tutup tab atau keluar melalui layar utama perangkat.
 
 ## Susunan file
 
