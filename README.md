@@ -49,7 +49,7 @@ Model lima pemain dibuat dari geometri Three.js yang halus dan animasi kode. Mus
 npm run build
 ```
 
-Vite menghasilkan build web di `dist/`. Logo aplikasi dan favicon berada di `public/pulau-parkour-logo.svg`.
+Vite menghasilkan build web di `dist/`. Logo loading ada di `public/pulau-parkour-logo.svg`; ikon aplikasi dan favicon ada di `public/pulau-parkour-app-icon.svg`. Ikon PWA PNG 192×192 dan 512×512 untuk Android serta 180×180 untuk iOS berada di `public/icons/` dan didaftarkan melalui `public/manifest.webmanifest`.
 
 ## Deploy ke Vercel
 

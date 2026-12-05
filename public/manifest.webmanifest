@@ -1,0 +1,24 @@
+{
+  "name": "Pulau Parkour 3D",
+  "short_name": "Pulau Parkour",
+  "description": "Lompati rintangan dan jelajahi pulau-pulau langit.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#b9f1d0",
+  "theme_color": "#48bde2",
+  "icons": [
+    {
+      "src": "/icons/pulau-parkour-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/pulau-parkour-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
