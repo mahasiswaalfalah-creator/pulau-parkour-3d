@@ -62,3 +62,9 @@ Repository GitHub: <https://github.com/mahasiswaalfalah-creator/pulau-parkour-3d
 5. Pilih **Deploy**. Tidak ada environment variable khusus yang diperlukan.
 
 Setelah terhubung, push baru ke branch `main` akan memicu production deployment; pull request akan mendapat preview deployment. Lihat juga [dokumentasi Vite di Vercel](https://vercel.com/docs/frameworks/frontend/vite).
+
+## Perlindungan dasar
+
+`vercel.json` mengatur Content Security Policy dan header keamanan browser untuk deployment Vercel. Kebijakan mengizinkan font dari Google Fonts yang dipakai halaman, tetapi membatasi skrip dan koneksi ke origin game.
+
+Game ini berjalan di browser tanpa backend: progres disimpan di perangkat pemain dan dapat diubah oleh pemilik perangkat. Jangan menyimpan rahasia di source code; kode serta aset web yang dipublikasikan dapat diperiksa atau diunduh. Header keamanan tidak menggantikan pemeriksaan izin distribusi aset audio.
