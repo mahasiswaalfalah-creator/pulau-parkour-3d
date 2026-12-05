@@ -363,6 +363,63 @@ function makeLavaPatch(scene, item, baseY = 0) {
   return { ...item, y: baseY, radius: item.radius ?? 1.25, mesh: group, material };
 }
 
+function makeMeteor(worldGroup, item, baseY, fallTime) {
+  const group = new THREE.Group();
+  const warningMaterial = new THREE.MeshBasicMaterial({ color: 0xff5d3d, transparent: true, opacity: 0.72 });
+  const warning = new THREE.Mesh(new THREE.TorusGeometry(item.radius + 0.5, 0.08, 8, 28), warningMaterial);
+  warning.rotation.x = Math.PI / 2;
+  warning.position.y = 0.12;
+  group.add(warning);
+
+  const meteorMaterial = new THREE.MeshStandardMaterial({
+    color: 0xff783d,
+    emissive: 0xb52d14,
+    emissiveIntensity: 1.1,
+    roughness: 0.38,
+  });
+  const meteor = shadowed(new THREE.Mesh(new THREE.IcosahedronGeometry(item.radius, 1), meteorMaterial));
+  meteor.position.y = 14;
+  group.add(meteor);
+  group.position.set(item.x, baseY, item.z);
+  worldGroup.add(group);
+  return {
+    ...item,
+    type: 'meteor',
+    y: baseY,
+    mesh: group,
+    meteor,
+    warning,
+    warningMaterial,
+    meteorMaterial,
+    fallTime,
+    impact: false,
+  };
+}
+
+function makeAvalanche(worldGroup, level, speed, platforms) {
+  const group = new THREE.Group();
+  const snow = makeMat(0xdff7ff, 0.72);
+  const ice = makeMat(0x87d9ee, 0.45);
+  const boulders = [-3.2, -1.6, 0, 1.6, 3.2].map((x, index) => {
+    const radius = index === 2 ? 1.65 : 1.25;
+    const ball = shadowed(new THREE.Mesh(new THREE.IcosahedronGeometry(radius, 1), index % 2 ? ice : snow));
+    ball.position.set(x, radius * 0.82, 0);
+    ball.scale.set(1.25, 1.08, 0.9);
+    group.add(ball);
+    return ball;
+  });
+  for (let index = 0; index < 4; index += 1) {
+    const powder = new THREE.Mesh(new THREE.IcosahedronGeometry(0.65, 1), snow);
+    powder.position.set((index - 1.5) * 1.35, 0.62, 1.3 + (index % 2) * 0.45);
+    group.add(powder);
+  }
+  const z = level.start.z + 28;
+  const y = groundInfoAt(platforms, 0, z)?.y ?? nearestPlatformHeight(platforms, 0, z);
+  group.position.set(0, y, z);
+  worldGroup.add(group);
+  return { group, boulders, speed, z, active: true };
+}
+
 function closestPointOnSegment(px, pz, ax, az, bx, bz) {
   const dx = bx - ax;
   const dz = bz - az;
@@ -461,6 +518,16 @@ export function createWorld(scene, level) {
     return makeBouncePad(scene, item, itemY);
   });
 
+  const meteorObjects = (level.boss?.meteors ?? []).map((item, index) => {
+    const itemY = groundInfoAt(platforms, item.x, item.z)?.y ?? nearestPlatformHeight(platforms, item.x, item.z);
+    const fallTime = level.boss.meteorFallTime * (index % 2 === 0 ? 1 : 0.9);
+    return makeMeteor(group, item, itemY, fallTime);
+  });
+  const collisionObjects = obstacleObjects.concat(meteorObjects);
+  const avalanche = level.boss?.avalancheSpeed
+    ? makeAvalanche(group, level, level.boss.avalancheSpeed, platforms)
+    : null;
+
   const crystalObjects = level.crystals.map((item, index) => {
     const itemY = item.y ?? groundInfoAt(platforms, item.x, item.z)?.y ?? nearestPlatformHeight(platforms, item.x, item.z);
     const crystal = new THREE.Group();
@@ -478,6 +545,8 @@ export function createWorld(scene, level) {
 
   const lowestPlatformY = platforms.reduce((minY, p) => Math.min(minY, p.baseY), 0);
   const checkpointIndexAt = (z) => level.checkpoints.reduce((latest, checkpoint, index) => z <= checkpoint.z ? index + 1 : latest, 0);
+  let bossElapsed = 0;
+  let currentEarthquakeIntensity = 0;
 
   return {
     level,
@@ -487,7 +556,15 @@ export function createWorld(scene, level) {
     obstacleObjects,
     bouncePads,
     crystalObjects,
-    update(dt, time) {
+    update(dt, time, isPlaying = false, playerZ = level.start.z) {
+      if (isPlaying && level.boss) bossElapsed += dt;
+      if (level.boss) {
+        const quakePhase = (bossElapsed + level.boss.earthquakeInterval * 0.45) % level.boss.earthquakeInterval;
+        currentEarthquakeIntensity = quakePhase < level.boss.earthquakeDuration
+          ? level.boss.earthquakeIntensity
+          : 0;
+      }
+
       platforms.forEach((p) => {
         const prevX = p.currentX;
         const prevY = p.currentY;
@@ -575,6 +652,42 @@ export function createWorld(scene, level) {
         }
       });
 
+      meteorObjects.forEach((meteor) => {
+        const cycle = (bossElapsed + meteor.phase) % level.boss.meteorInterval;
+        const fallStart = level.boss.meteorInterval - meteor.fallTime;
+        const impactStart = level.boss.meteorInterval - 0.18;
+        const warningStart = Math.max(0, fallStart - 0.9);
+        const isFalling = cycle >= fallStart;
+        const progress = isFalling ? THREE.MathUtils.clamp((cycle - fallStart) / meteor.fallTime, 0, 1) : 0;
+        meteor.warning.visible = cycle >= warningStart && cycle < impactStart;
+        meteor.warning.rotation.z += dt * 0.9;
+        meteor.warningMaterial.opacity = 0.48 + Math.sin(time * 10) * 0.2;
+        meteor.meteor.visible = isFalling;
+        meteor.meteor.position.y = 14 - progress * 13.25;
+        meteor.meteor.rotation.x += dt * 3.5;
+        meteor.meteor.rotation.z += dt * 2.7;
+        meteor.meteorMaterial.emissiveIntensity = 0.85 + progress * 0.75;
+        meteor.impact = cycle >= impactStart;
+      });
+
+      if (avalanche?.active) {
+        let chaseZ = avalanche.z - (isPlaying ? dt * avalanche.speed : 0);
+        if (chaseZ < playerZ - 3 && chaseZ > level.finishZ - 20) chaseZ = playerZ + 18;
+        if (chaseZ <= level.finishZ - 20) {
+          avalanche.active = false;
+          avalanche.group.visible = false;
+        } else {
+          avalanche.z = chaseZ;
+          const groundY = groundInfoAt(platforms, 0, chaseZ)?.y ?? nearestPlatformHeight(platforms, 0, chaseZ);
+          avalanche.group.position.set(0, groundY, chaseZ);
+          avalanche.group.rotation.z = Math.sin(time * 5.5) * 0.035;
+          avalanche.boulders.forEach((boulder, index) => {
+            boulder.rotation.x += dt * (index % 2 ? 1.8 : -1.6);
+            boulder.rotation.z += dt * 0.7;
+          });
+        }
+      }
+
       bouncePads.forEach((pad) => {
         if (pad.bounceAnim > 0) {
           pad.bounceAnim = Math.max(0, pad.bounceAnim - dt * 4);
@@ -599,6 +712,7 @@ export function createWorld(scene, level) {
     isOnTrack(x, z) {
       return groundInfoAt(platforms, x, z) !== null;
     },
+    earthquakeIntensity() { return currentEarthquakeIntensity; },
     stepOnPlatform(platform) {
       if (platform?.crumble && platform.state === 'solid') {
         platform.state = 'shaking';
@@ -624,9 +738,16 @@ export function createWorld(scene, level) {
       return null;
     },
     collides(x, z, y) {
-      for (const obstacle of obstacleObjects) {
+      for (const obstacle of collisionObjects) {
         const obsY = obstacle.y ?? 0;
-        if (obstacle.type === 'hurdle') {
+        if (obstacle.type === 'meteor') {
+          const dx = x - obstacle.x;
+          const dz = z - obstacle.z;
+          if (obstacle.impact && Math.hypot(dx, dz) < obstacle.radius + 0.55 && y >= obsY - 0.3 && y < obsY + obstacle.radius * 2.5) {
+            const length = Math.hypot(dx, dz) || 1;
+            return { type: 'meteor', nx: dx / length, nz: dz / length };
+          }
+        } else if (obstacle.type === 'hurdle') {
           if (y >= obsY - 0.5 && y < obsY + 0.62 && Math.abs(z - obstacle.z) < 0.72 && Math.abs(x - obstacle.x) < obstacle.width * 0.49) {
             return { type: 'hurdle', nx: 0, nz: z >= obstacle.z ? 1 : -1 };
           }
@@ -676,6 +797,9 @@ export function createWorld(scene, level) {
             return { type: 'spinner', nx, nz };
           }
         }
+      }
+      if (avalanche?.active && Math.abs(z - avalanche.z) < 1.9 && Math.abs(x) < 4.4 && y >= avalanche.group.position.y - 0.35 && y < avalanche.group.position.y + 2.8) {
+        return { type: 'avalanche', nx: x === 0 ? 1 : Math.sign(x), nz: z > avalanche.z ? -1 : 1 };
       }
       return null;
     },

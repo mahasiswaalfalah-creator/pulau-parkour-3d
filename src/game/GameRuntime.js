@@ -9,7 +9,7 @@ import { createMenu, calculateStars, formatStars } from '../components/LevelSele
 import { createCharacterPicker } from '../components/CharacterPicker.js';
 import { gameSounds } from '../audio/soundEffects.js';
 import { isAudioMuted, toggleAudioMuted } from '../audio/audioContext.js';
-import { startBackgroundMusic, startHomeMusic, pauseBackgroundMusic } from '../audio/backgroundMusic.js';
+import { startBackgroundMusic, startBossMusic, startHomeMusic, pauseBackgroundMusic } from '../audio/backgroundMusic.js';
 
 const MAX_LIVES = 5;
 
@@ -60,6 +60,7 @@ export function initGame() {
   let respawnCount = 0;
   let lastDisplayedSecond = -1;
   let previousTime = 0;
+  let quakeWasActive = false;
   let rafId = 0;
 
   const cameraGoal = new THREE.Vector3();
@@ -141,6 +142,7 @@ export function initGame() {
     levelElapsedSeconds = 0;
     respawnCount = 0;
     lastDisplayedSecond = 0;
+    quakeWasActive = false;
     updateSunlightFollow();
 
     hud.setLevel(currentLevel);
@@ -148,6 +150,11 @@ export function initGame() {
     camera.position.set(currentLevel.start.x, startY + 6.3, currentLevel.start.z + 10.2);
     cameraLook.set(currentLevel.start.x, startY + 0.85, currentLevel.start.z - 4.8);
     camera.lookAt(cameraLook);
+  }
+
+  function startLevelMusic() {
+    if (currentLevel.boss) startBossMusic();
+    else startBackgroundMusic();
   }
 
   function startGame(id = menu.selectedId()) {
@@ -161,8 +168,11 @@ export function initGame() {
     hud.show();
     hud.setLives(lives, MAX_LIVES);
     isPlaying = true;
-    startBackgroundMusic();
+    startLevelMusic();
     isPaused = false;
+    if (currentLevel.boss) {
+      hud.announce(`BOSS ${currentLevel.id}: ${currentLevel.boss.name}! Terus bergerak!`, 'warning');
+    }
   }
 
   function pauseGame() {
@@ -178,7 +188,7 @@ export function initGame() {
     pauseScreen.hidden = true;
     isPaused = false;
     isPlaying = true;
-    startBackgroundMusic();
+    startLevelMusic();
   }
 
   function finishGameOver() {
@@ -236,10 +246,13 @@ export function initGame() {
     const seconds = time * 0.001;
     const dt = Math.min((time - previousTime) * 0.001 || 0, 0.035);
     previousTime = time;
-    world.update(dt, seconds);
+    world.update(dt, seconds, isPlaying, player.root.position.z);
     particles.update(dt);
 
     if (isPlaying) {
+      const earthquake = world.earthquakeIntensity();
+      if (earthquake > 0 && !quakeWasActive) hud.announce('GEMPA BUMI! Tetap bergerak dan hindari meteor!', 'warning');
+      quakeWasActive = earthquake > 0;
       levelElapsedSeconds += dt;
       const wholeSec = Math.floor(levelElapsedSeconds);
       if (wholeSec !== lastDisplayedSecond) {
@@ -300,6 +313,9 @@ export function initGame() {
     lookGoal.set(player.root.position.x * 0.7, player.root.position.y + 0.85, player.root.position.z - 4.9);
     camera.position.lerp(cameraGoal, 1 - Math.exp(-dt * 3.6));
     cameraLook.lerp(lookGoal, 1 - Math.exp(-dt * 4.2));
+    const quakeShake = isPlaying ? world.earthquakeIntensity() : 0;
+    camera.position.x += Math.sin(seconds * 61) * quakeShake * 0.22;
+    camera.position.y += Math.cos(seconds * 47) * quakeShake * 0.1;
     camera.lookAt(cameraLook);
     renderer.render(scene, camera);
   }

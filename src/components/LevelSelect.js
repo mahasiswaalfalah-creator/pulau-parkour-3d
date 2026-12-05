@@ -51,11 +51,11 @@ export function createMenu(levels) {
     pageLevels.forEach((level) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = `level-card${selectedId === level.id ? ' selected' : ''}${level.id > unlocked ? ' locked' : ''}`;
+      button.className = `level-card${selectedId === level.id ? ' selected' : ''}${level.id > unlocked ? ' locked' : ''}${level.boss ? ' boss-level' : ''}`;
       button.disabled = level.id > unlocked;
-      button.setAttribute('aria-label', `${button.disabled ? 'Terkunci: ' : ''}Level ${level.id}, ${level.title}`);
+      button.setAttribute('aria-label', `${button.disabled ? 'Terkunci: ' : ''}Level ${level.id}${level.boss ? ', BOSS' : ''}, ${level.title}`);
       const record = records[level.id];
-      button.innerHTML = `<span class="level-card-stars">${formatStars(record?.bestStars ?? 0)}</span><span class="level-number">${button.disabled ? '🔒' : formatLevelNumber(level.id)}</span><small class="level-card-title">${level.title}</small>`;
+      button.innerHTML = `<span class="level-card-stars">${formatStars(record?.bestStars ?? 0)}</span><span class="level-number">${button.disabled ? '🔒' : level.boss ? '👑' : formatLevelNumber(level.id)}</span><small class="level-card-title">${level.boss ? `BOSS · ${level.title}` : level.title}</small>`;
       button.addEventListener('click', () => {
         selectedId = level.id;
         description.textContent = level.subtitle;

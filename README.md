@@ -1,6 +1,6 @@
 # Pulau Parkour 3D
 
-Game parkour 3D dengan 50 level bertema unik. Pilih satu dari lima karakter, jelajahi lintasan panjang, lompat melewati berbagai rintangan, kumpulkan kristal, lalu buka level berikutnya.
+Game parkour 3D dengan 50 level bertema unik. Level 10, 20, 30, 40, dan 50 adalah lintasan boss yang lebih panjang dengan gempa, meteor, dan longsor es yang kecepatannya meningkat. Pilih satu dari lima karakter, kumpulkan kristal, lalu buka level berikutnya.
 
 ## Menjalankan di VS Code
 
@@ -30,7 +30,7 @@ Game parkour 3D dengan 50 level bertema unik. Pilih satu dari lima karakter, jel
 public/assets/       aset latar, karakter, kristal, efek, musuh, intro, dan platform
 src/
   assets/            katalog jalur aset
-  audio/             musik beranda/gameplay, efek klik, dan efek permainan
+  audio/             musik beranda/gameplay/boss, efek klik, dan efek permainan
   components/        LevelOne, HUD, pemilih level, dan karakter
   game/              GameRuntime, karakter, dunia, dan input 3D
   levels/            data Level 01 sampai 50

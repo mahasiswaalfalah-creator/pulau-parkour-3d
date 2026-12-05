@@ -1,10 +1,12 @@
 import homeMusicUrl from './home-puzzle.mp3';
 import gameMusicUrl from './game-vodevil.mp3';
+import bossMusicUrl from './boss-battle.mp3';
 import { isAudioMuted, onMuteChange } from './audioContext.js';
 
 const tracks = {
   home: { url: homeMusicUrl, volume: 0.55 },
   game: { url: gameMusicUrl, volume: 0.48 },
+  boss: { url: bossMusicUrl, volume: 0.52 },
 };
 
 let player;
@@ -89,6 +91,10 @@ onMuteChange((muted) => {
 
 export function startBackgroundMusic() {
   playMode('game');
+}
+
+export function startBossMusic() {
+  playMode('boss');
 }
 
 export function startHomeMusic() {

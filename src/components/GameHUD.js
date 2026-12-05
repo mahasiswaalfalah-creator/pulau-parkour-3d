@@ -21,7 +21,7 @@ export function createHud() {
     show() { root.hidden = false; },
     hide() { root.hidden = true; },
     setLevel(level) {
-      levelName.textContent = level.title;
+      levelName.textContent = level.boss ? `BOSS · ${level.title}` : level.title;
       crystals.textContent = `0/${level.crystals.length}`;
       this.setLives(5);
       this.setStats(0, 0);

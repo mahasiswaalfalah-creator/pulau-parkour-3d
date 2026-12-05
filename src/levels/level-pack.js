@@ -83,10 +83,19 @@ const extraThemes = extraThemeNames.map(([title, subtitle], index) => {
 
 const themes = [...baseThemes, ...extraThemes];
 const obstacleTypes = ['hurdle', 'spinner', 'laser', 'saw', 'hammer', 'lava'];
+const bossPresets = [
+  { title: 'Raja Gempa', subtitle: 'Boss 10: bertahan dari gempa dan hantaman meteor', platformCount: 17, meteorCount: 4, meteorInterval: 7.2, meteorFallTime: 0.78, earthquakeInterval: 13, earthquakeDuration: 1.25, earthquakeIntensity: 0.12 },
+  { title: 'Pemburu Meteor', subtitle: 'Boss 20: hujan meteor makin rapat dan gempa makin kuat', platformCount: 19, meteorCount: 5, meteorInterval: 6.4, meteorFallTime: 0.68, earthquakeInterval: 12, earthquakeDuration: 1.35, earthquakeIntensity: 0.15 },
+  { title: 'Raja Longsor Es', subtitle: 'Boss 30: hindari meteor dan lari dari longsor es', platformCount: 21, meteorCount: 6, meteorInterval: 5.8, meteorFallTime: 0.59, earthquakeInterval: 11, earthquakeDuration: 1.45, earthquakeIntensity: 0.18, avalancheSpeed: 3.8 },
+  { title: 'Naga Bencana', subtitle: 'Boss 40: gempa, meteor cepat, dan longsor yang mengejar', platformCount: 23, meteorCount: 7, meteorInterval: 5.2, meteorFallTime: 0.52, earthquakeInterval: 10, earthquakeDuration: 1.55, earthquakeIntensity: 0.22, avalancheSpeed: 4.6 },
+  { title: 'Penguasa Badai', subtitle: 'FINAL BOSS 50: hadapi semua bencana dengan kecepatan penuh', platformCount: 25, meteorCount: 8, meteorInterval: 4.7, meteorFallTime: 0.46, earthquakeInterval: 9, earthquakeDuration: 1.7, earthquakeIntensity: 0.27, avalancheSpeed: 5.4 },
+];
 
 export const bonusLevels = themes.map((theme, index) => {
   const id = index + 4;
-  const platformCount = 8 + (index % 4);
+  const bossTier = id % 10 === 0 ? id / 10 : 0;
+  const bossPreset = bossTier ? bossPresets[bossTier - 1] : null;
+  const platformCount = bossPreset?.platformCount ?? 8 + (index % 4);
   const platforms = [{ x: 0, y: 0, z: -3, length: 30, width: 10 }];
   const checkpoints = [];
   const obstacles = [];
@@ -122,9 +131,38 @@ export const bonusLevels = themes.map((theme, index) => {
     }
     if (i % 4 === 0) bouncePads.push({ x, z: z - 4, power: 13 + (index % 3) * 0.2 });
     if (i % 2 === 1) crystals.push({ x: x * 0.55, z: z - 1 });
-    if (i === 2 || i === 5 || i === 8 || i === platformCount - 1) {
+    if (i === 2 || (bossPreset ? i % 4 === 0 : i === 5 || i === 8) || i === platformCount - 1) {
       checkpoints.push({ x, z: z - 5, name: `Pos ${checkpoints.length + 1}` });
     }
+  }
+
+  let boss;
+  if (bossPreset) {
+    const meteorPlatforms = platforms.slice(2).filter((platform) => !platform.move && !platform.crumble);
+    const meteors = Array.from({ length: bossPreset.meteorCount }, (_, meteorIndex) => {
+      const platformIndex = Math.min(
+        meteorPlatforms.length - 1,
+        Math.floor(((meteorIndex + 0.5) * meteorPlatforms.length) / bossPreset.meteorCount),
+      );
+      const platform = meteorPlatforms[platformIndex];
+      return {
+        x: platform.x + (meteorIndex % 2 === 0 ? -1.65 : 1.65),
+        z: platform.z + (meteorIndex % 2 === 0 ? 3 : -3),
+        phase: meteorIndex * bossPreset.meteorInterval / bossPreset.meteorCount,
+        radius: 1.15 + bossTier * 0.06,
+      };
+    });
+    boss = {
+      tier: bossTier,
+      name: bossPreset.title,
+      meteorInterval: bossPreset.meteorInterval,
+      meteorFallTime: bossPreset.meteorFallTime,
+      earthquakeInterval: bossPreset.earthquakeInterval,
+      earthquakeDuration: bossPreset.earthquakeDuration,
+      earthquakeIntensity: bossPreset.earthquakeIntensity,
+      avalancheSpeed: bossPreset.avalancheSpeed ?? null,
+      meteors,
+    };
   }
 
   const finishZ = platforms[platforms.length - 1].z - 12;
@@ -133,10 +171,10 @@ export const bonusLevels = themes.map((theme, index) => {
 
   return {
     id,
-    title: theme.title,
-    subtitle: theme.subtitle,
+    title: bossPreset?.title ?? theme.title,
+    subtitle: bossPreset?.subtitle ?? theme.subtitle,
     length: Math.round(Math.abs(7 - finishZ)),
-    parTime: 60 + index * 5,
+    parTime: bossPreset ? 100 + bossTier * 12 : 60 + index * 5,
     start: { x: 0, z: 7 },
     finishZ,
     colors: {
@@ -155,5 +193,6 @@ export const bonusLevels = themes.map((theme, index) => {
     obstacles,
     bouncePads,
     crystals,
+    ...(boss ? { boss } : {}),
   };
 });

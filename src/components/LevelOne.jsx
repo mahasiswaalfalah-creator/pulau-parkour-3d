@@ -157,6 +157,7 @@ export default function LevelOne() {
                 <dl className="credits-list">
                   <div><dt>Beranda &amp; peta</dt><dd>Sounova<small>Puzzle &amp; Casual Game Music</small></dd></div>
                   <div><dt>Gameplay</dt><dd>SergeQuadrado<small>Vodevil</small></dd></div>
+                  <div><dt>Level boss</dt><dd>amaz1ngdragon<small>Fast Paced Boss Battle</small></dd></div>
                   <div><dt>Efek tombol</dt><dd>VirtualZero<small>Mouse Tap (Single Studio Vocal HD)</small></dd></div>
                   <div><dt>Efek permainan</dt><dd>Pulau Parkour 3D<small>Dibuat secara sintetis di dalam game</small></dd></div>
                 </dl>
